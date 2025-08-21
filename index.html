@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Code Debugging Event</title>
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="stylesheet" href="/CSS/Style.css">
+  <style>
+    /* Dark theme by default */
+    body {
+      background-color: #121212;
+      color: #f1f1f1;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    /* Light mode overrides */
+    .light-mode {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    /* Style for question cards */
+    .card {
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    /* Style for code input textareas */
+    .code-input {
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+      font-family: monospace;
+      padding: 10px;
+      width: 100%;
+      resize: vertical;
+    }
+    /* Timer and Theme Toggle initially hidden; fade in effect */
+    #timerDisplay, #themeToggle {
+      opacity: 0;
+      transition: opacity 2s ease-in;
+    }
+  </style>
+</head>
+<body>
+
+
+
+
+
+  <!-- Full screen preloader container -->
+  <div id="preloader">
+    <div class="loader">
+      <svg viewBox="0 0 80 80">
+        <circle r="32" cy="40" cx="40"></circle>
+      </svg>
+    </div>
+
+    <div class="loader triangle">
+      <svg viewBox="0 0 86 80">
+        <polygon points="43 8 79 72 7 72"></polygon>
+      </svg>
+    </div>
+
+    <div class="loader">
+      <svg viewBox="0 0 80 80">
+        <rect height="64" width="64" y="8" x="8"></rect>
+      </svg>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('load', function () {
+      // After a 3-second delay, start the fade-out animation of the preloader
+      setTimeout(function () {
+        var preloader = document.getElementById('preloader');
+        preloader.classList.add('fade-out');
+        // Once the fade-out completes, hide the preloader and reveal the content
+        setTimeout(function () {
+          preloader.style.display = 'none';
+          document.getElementById('content').style.opacity = 1;
+        }, 1000); // Duration matches the CSS transition (1s)
+      }, 1500); // Preloader shows for 3 seconds
+    });
+  </script>
+
+
+
+
+  <!-- Modal for Instructions & Registration -->
+  <div class="modal fade" id="loginModal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="loginModalLabel">Instructions & Registration</h5>
+        </div>
+        <div class="modal-body">
+          <!-- Instructions Details -->
+          <div class="instructions mb-3">
+            <h6>Please read the following instructions carefully:</h6>
+            <ul>
+              <li>You have 30 minutes to complete the debugging event.</li>
+              <li>Once you click the “Done” button for a question, you cannot modify your answer.</li>
+              <li>You can reset a question (if not locked) by clicking the “Reset” button.</li>
+              <li>If the timer runs out or you switch tabs too many times, your answers will be automatically submitted.</li>
+              <li>Please provide accurate details; your score and the time you took (out of 30 minutes) will be recorded.</li>
+              <li>The tab-switch limit is 5; if you exceed this, the test will auto-submit.</li>
+            </ul>
+          </div>
+          <hr>
+          <!-- Registration Form -->
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input type="text" class="form-control" id="name" name="name" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+              <label for="collegeName">College Name</label>
+              <input type="text" class="form-control" id="collegeName" name="collegeName" placeholder="Enter your college name" required>
+            </div>
+            <div class="form-group">
+              <label for="collegeYear">College Year</label>
+              <select class="form-control" id="collegeYear" name="collegeYear" required>
+                <option value="">Select College Year</option>
+                <option value="I">I</option>
+                <option value="II">II</option>
+                <option value="III">III</option>
+                <option value="IV">IV</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mobileNumber">Mobile Number</label>
+              <input type="tel" class="form-control" id="mobileNumber" name="mobileNumber" placeholder="Enter your mobile number" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="startGame" class="btn btn-primary">Start Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal -->
+
+  <!-- Main page content (wrapped for blur effect) -->
+  <div id="pageContent">
+    <!-- Theme Toggle Button (initially hidden, fades in after 5 seconds) -->
+    <button id="themeToggle" class="btn btn-secondary">
+      <i class="fas fa-sun"></i> Light Mode
+    </button>
+    <!-- Countdown Timer Display (initially hidden, fades in after 5 seconds) -->
+    <div id="timerDisplay" class="text-white">30:00</div>
+
+    <div class="container py-5 mt-5">
+     
+<h1 class="text-center mb-4">
+  <span id="animatedText" class="typing"></span>
+  <span class="cursor"></span>
+</h1>
+
+<script>
+  const text = "Code Debugging";
+  const typingSpeed = 150;  // Speed in ms per character
+  const pauseTime = 2000;   // Pause time after complete text is typed (in ms)
+  let index = 0;
+  
+  function type() {
+    if (index < text.length) {
+      document.getElementById("animatedText").textContent += text.charAt(index);
+      index++;
+      setTimeout(type, typingSpeed);
+    } else {
+      setTimeout(reset, pauseTime);
+    }
+  }
+  
+  function reset() {
+    document.getElementById("animatedText").textContent = "";
+    index = 0;
+    setTimeout(type, typingSpeed);
+  }
+  
+  // Start the typing effect
+  type();
+</script>
+      <form id="debugForm">
+        <!-- Questions Section (10 Questions) -->
+        <div id="questions">
+          <!-- Question 1 - Java -->
+          <div class="card" data-question="1">
+            <div class="card-header">Question 1 - Java</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q1" name="q1">// Print the java statement
+
+                public class A { 
+                  public static void main(String args) 
+                  { 
+                    System.out.println('j' + 'a' + 'v' + 'a');  
+                  } 
+                }</textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong>
+                <p class="mb-0" style="background-color: transparent; border: none; color:inherit; font-weight:bold;">
+                  <br>
+                  java
+                  </p>
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="1">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="1">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 2 - C -->
+          <div class="card" data-question="2">
+            <div class="card-header">Question 2 - C</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q2" name="q2">// Print the Pattern : 
+                #include &lt;stdio.h&gt;
+                int main() {
+                
+                 int print=1,i,j,n=4;
+                 for(i=1;i&lt;=n;i++)
+                 {
+                    for(j=1;j&lt;=i;j++)
+                    {
+                      printf("%",print);
+                      printf("&#92;n");
+                    }
+                 }
+                 
+                }</textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br> 
+                1 <br>
+                1 1 <br>
+                1 1 1 <br>
+                1 1 1 1
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="2">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="2">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 3 - Python -->
+          <div class="card" data-question="3">
+            <div class="card-header">Question 3 - Python</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q3" name="q3">
+                //  How to find n copies of the first 2 characters of a given string.
+
+                def sub_string(str):	
+                    flen=2
+                    if flen&lt;len(str):		
+                        flen=len(str)
+                    substr=str[:flen]
+                    
+                    result=" "			
+                    for i in range(n):
+                        result=result+substr
+                    return result
+                    
+                print(sub_string("abcd",2))
+                print(sub_string("adda",2))
+              </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br>
+                abab <br>
+                adad
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="3">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="3">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 4 - Java -->
+          <div class="card" data-question="4">
+            <div class="card-header">Question 4 - Java</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q4" name="q4">//  print the pattern
+
+                public class CharacterPattern
+                { 
+                  public static void printCharacterPattern(int lines )
+                  { 
+                    int i, j; 
+                    int digit = 1; 
+                    int temp; 
+                    for (i = 0; i < lines; i++) 
+                    { 
+                    temp = digit; 
+                    for (j=0; j<=i; j++) 
+                      System.out. print(digit++) 
+                    System.out. print(); 		
+                    }
+                  }
+                  public static void main(String[] args)
+                  {
+                    int lines=5;
+                    printCharacterPattern(int lines); 
+                  }
+                }
+                </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br>
+                1 <br>
+                12 <br> 
+                123 <br> 
+                1234 <br>
+                12345
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="4">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="4">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 5 - C -->
+          <div class="card" data-question="5">
+            <div class="card-header">Question 5 - C</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q5" name="q5">//   Write the program in Prime Number 2 to 25 for this method.
+
+#include &lt;stdio.h&gt;
+
+  int main() {
+      int i,j,n=25;
+      for(i=2; i&lt;=n;i++)
+          {
+              for(j=2;j&lt;=i;j++) 	
+              {
+                  if((i%j))		
+                      break;
+              }
+              if(j&gt;(i/j)){
+                  printf("%d",i);
+                  printf("&#92;t");
+              }
+                  
+          }
+  
+      return 1;
+  }
+                </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br> 2 3 5 7 11 13 17 19 23 
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="5">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="5">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 6 - Python -->
+          <div class="card" data-question="6">
+            <div class="card-header">Question 6 - Python</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q6" name="q6">// write the program Binary Search.
+
+                def binary_search(int[] arr, int target):		
+                    left, right = 0, len(arr) - 1
+                    while left <= right:
+                        mid = (left + right) // 2
+                        if arr[mid] == target:
+                            return mid
+                        elif arr[mid] < target:
+                            left = mid - 1					
+                        else:
+                            right = mid + 1					
+                    return -1
+                
+                print("Index of Target : ",binary_search([1, 2, 3, 4, 5, 6, 7], 5)))                 </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br>Index of Target : 4
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="6">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="6">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 7 - Java -->
+          <div class="card" data-question="7">
+            <div class="card-header">Question 7 - Java</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q7" name="q7">//  Factorial using recursion
+
+                class GFG {
+                
+                    int fact(int n)
+                    {
+                        int result;
+                
+                        if (n == 1)
+                            return 0;						
+                        result = fact(n - ) * n;		
+                
+                        return result;	
+                    }
+                }
+                
+                class Recursion {
+                    public static void main(String[] args)
+                    {
+                        GFG f = new GFG();
+                
+                        System.out.println("Factorial of 3 is "
+                                           + fact(3));					
+                        System.out.println("Factorial of 4 is "
+                                           + f.fact(4));
+                        System.out.println("Factorial of 5 is "
+                                           + fact(5));				
+                    }
+                }
+                </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong><br>
+                Factorial of 3 is 6 <br>
+                Factorial of 4 is 24 <br>
+                Factorial of 5 is 120
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="7">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="7">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 8 - C -->
+          <div class="card" data-question="8">
+            <div class="card-header">Question 8 - C</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q8" name="q8">//  Write the program to print the second Largest Element without using Sorting method.
+
+  #include &lt;stdio.h&gt;
+
+  int secondLargest(int arr[], int n) {
+      int first = arr[0], second = -1;
+      for (int i = 1; i &lt; n; i++) {		
+          if (arr[i] &lt; first) {							
+              second = first;
+              first = arr[i];
+          } else if (arr[i] &gt; second && arr[i] &lt; first) {
+                second=arr[i];
+          }
+      }
+      return second;
+  }
+  
+  int main() {
+      int arr[] = {12, 35, 1, 10, 34, 1};
+      int n = sizeof(arr) / sizeof(arr[0]);
+      printf("Second Largest: %d&#92;n", secondLargest(arr,int n));
+      return 0;
+  }
+                </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br> Second Largest: 34
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="8">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="8">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 9 - Python -->
+          <div class="card" data-question="9">
+            <div class="card-header">Question 9 - Python</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q9" name="q9">//  write the program sum of the digits of a given number.
+
+                def sumdigits(n):
+                    if n == 0:
+                        return 1;								
+                    else:
+                        return n / 10 + sumDigits((n % 10));			
+                
+                
+                print("Sum of Digit : ",sumDigits(345))
+
+                print("Sum of Digit : ",sumDigits(45))
+                </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br>Sum of Digit : 12    <br>                                                                                                         
+                Sum of Digit : 9
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="9">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="9">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+          <!-- Question 10 - Java -->
+          <div class="card" data-question="10">
+            <div class="card-header">Question 10 - Java</div>
+            <div class="card-body">
+              <textarea spellcheck="false" class="code-input" id="q10" name="q10">//  This program creates an Animal class with a name and a default sound, 
+                then a Dog class that barks instead. 
+                In main, we bring Buddy the dog to life, and he proudly barks.
+                
+                class Animal {
+                    String name;
+                
+                    Animal(String name) {
+                        this.name = name;
+                    }
+                
+                    void makeSound() {
+                        System.out.println("Animal makes a sound");
+                    }
+                }
+                
+                class Dog extends A {
+                    String name = "Unknown";  
+                    Dog(String name) {
+                        super();                                                                                                                     
+                    }
+                
+                    void makeSond() {                                                                                                       
+                        System.out.println(name.toUpperCase() + " barks");                                              
+                    }
+                }
+                
+                public class OOPDemo {
+                    public static void main(String[] args) {
+                        Dog myDog = new Dog("Buddy");
+                        myDog.makeSound();                                                                                                      
+                    }
+                }
+                </textarea>
+              <div class="expected-output">
+                <strong>Expected Output:</strong> <br>BUDDY barks
+              </div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-done done-btn mx-3" data-question="10">Done</button>
+              <button type="button" class="btn btn-reset reset-btn" data-question="10">Reset <i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="feedback mt-2"></div>
+          </div>
+        </div>
+        
+        <!-- Final Submit Button -->
+        <div class="text-center mt-4">
+          <button type="button" id="finalSubmit" class="btn btn-primary btn-lg">Final Submit</button>
+        </div>
+      </form>
+      
+      <!-- Submission Message Section (final result text) -->
+      <div id="finalSubmissionMessage" class="text-center mt-4"></div>
+    </div>
+  </div>
+  
+  <!-- JS Dependencies -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script>
+    /************* Auto-Resize Textarea Functionality *************/
+    function autoResizeTextarea(textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+    
+    document.querySelectorAll('.code-input').forEach(function(textarea) {
+      textarea.style.overflow = 'hidden';
+      autoResizeTextarea(textarea);
+      textarea.addEventListener('input', function() {
+        autoResizeTextarea(textarea);
+      });
+    });
+    
+    /************* Shuffle Questions on Load *************/
+    document.addEventListener("DOMContentLoaded", function() {
+      const container = document.getElementById("questions");
+      const cards = Array.from(container.children);
+      // Shuffle using Fisher–Yates
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      // Clear container and re-append shuffled cards
+      container.innerHTML = "";
+      cards.forEach((card, index) => {
+        // Preserve the original solution key in a new attribute ("data-original")
+        if (!card.hasAttribute("data-original")) {
+          let orig = card.getAttribute("data-question");
+          card.setAttribute("data-original", "q" + orig);
+        }
+        // Update header text to display sequential question numbers
+        const header = card.querySelector(".card-header");
+        const headerParts = header.innerText.split(" - ");
+        let subject = headerParts.slice(1).join(" - ");
+        if(subject === "") {
+          subject = header.innerText;
+        }
+        header.innerText = "Question " + (index + 1) + " - " + subject;
+        container.appendChild(card);
+      });
+    });
+    
+    /************* Global Variables *************/
+    let userDetails = {};
+    let startTime = null;
+    let timerInterval = null;
+    const totalTime = 30 * 60; // 30 minutes in seconds
+    let remainingTime = totalTime;
+    let tabSwitchCount = 0;
+    let fiveMinuteAlertShown = false;
+    let gameStarted = false; // Count tab switches only after game starts
+    const completed = {};
+    /************* End Global Variables *************/
+    
+    /************* Custom Popup Functions *************/
+    function showCustomPopup(message, duration, extraClass = "") {
+      const existing = document.querySelector('.popup-alert');
+      if(existing) existing.remove();
+      const popup = document.createElement('div');
+      popup.className = 'popup-alert ' + extraClass;
+      popup.innerHTML = message;
+      document.body.appendChild(popup);
+      setTimeout(() => {
+        popup.style.opacity = '0';
+        setTimeout(() => {
+          if(popup.parentNode) popup.parentNode.removeChild(popup);
+        }, 500);
+      }, duration);
+    }
+    
+    function customConfirm(message) {
+      return new Promise((resolve) => {
+        const existing = document.querySelector('.popup-alert.popup-confirm');
+        if(existing) existing.remove();
+        const confirmBox = document.createElement('div');
+        confirmBox.className = 'popup-alert popup-confirm';
+        confirmBox.setAttribute('tabindex', '0');
+        confirmBox.innerHTML = `<div>${message}</div>
+          <div style="margin-top:15px;">
+            <button id="confirmYes" class="btn btn-success">Yes</button>
+            <button id="confirmNo" class="btn btn-danger ml-2">No</button>
+          </div>`;
+        document.body.appendChild(confirmBox);
+        confirmBox.focus();
+        // Enable keyboard support: Enter for Yes, Escape for No.
+        confirmBox.addEventListener('keydown', function(event) {
+          if(event.key === 'Enter') {
+            event.preventDefault();
+            document.getElementById('confirmYes').click();
+          } else if(event.key === 'Escape') {
+            event.preventDefault();
+            document.getElementById('confirmNo').click();
+          }
+        });
+        document.getElementById('confirmYes').addEventListener('click', () => {
+          confirmBox.style.opacity = '0';
+          setTimeout(() => {
+            if(confirmBox.parentNode) confirmBox.parentNode.removeChild(confirmBox);
+            resolve(true);
+          }, 500);
+        });
+        document.getElementById('confirmNo').addEventListener('click', () => {
+          confirmBox.style.opacity = '0';
+          setTimeout(() => {
+            if(confirmBox.parentNode) confirmBox.parentNode.removeChild(confirmBox);
+            resolve(false);
+          }, 500);
+        });
+      });
+    }
+    /************* End Custom Popup Functions *************/
+    
+    /************* Refresh Warning *************/
+    window.onbeforeunload = function() {
+      return "Warning: Refreshing this page will erase all data and end your test round.";
+    };
+    /************* End Refresh Warning *************/
+    
+    /************* Theme Toggle *************/
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', function() {
+      document.body.classList.toggle('light-mode');
+      // Update button icon and text accordingly:
+      themeToggle.innerHTML = document.body.classList.contains('light-mode') 
+        ? '<i class="fas fa-moon"></i>  Dark Mode' 
+        : '<i class="fas fa-sun"></i>  Light Mode';
+    });
+    /************* End Theme Toggle *************/
+    
+    /************* Modal & Registration Button *************/
+    $(document).ready(function(){
+      $('#loginModal').modal('show');
+    });
+    // Add blur when modal is open
+    $('#loginModal').on('shown.bs.modal', function () {
+      $('#pageContent').addClass('blur');
+    });
+    // Remove blur when modal is closed
+    $('#loginModal').on('hidden.bs.modal', function () {
+      $('#pageContent').removeClass('blur');
+    });
+    
+    // Function to handle registration (called on button click)
+    function handleLogin() {
+      const name = document.getElementById('name').value.trim();
+      const collegeName = document.getElementById('collegeName').value.trim();
+      const collegeYear = document.getElementById('collegeYear').value;
+      const mobileNumber = document.getElementById('mobileNumber').value.trim();
+      
+      if(name === "") {
+        showCustomPopup("Please enter your Name.", 1500);
+        document.getElementById('name').focus();
+        return;
+      }
+      if(collegeName === "") {
+        showCustomPopup("Please enter your College Name.", 1500);
+        document.getElementById('collegeName').focus();
+        return;
+      }
+      if(collegeYear === "") {
+        showCustomPopup("Please select your College Year.", 1500);
+        document.getElementById('collegeYear').focus();
+        return;
+      }
+      if(mobileNumber === "") {
+        showCustomPopup("Please enter your Mobile Number.", 1500);
+        document.getElementById('mobileNumber').focus();
+        return;
+      }
+      gameStarted = true;
+      userDetails = { name, collegeName, collegeYear, mobileNumber };
+      startTime = new Date().toISOString();
+      $('#loginModal').modal('hide');
+      showCustomPopup("Welcome! Test round starting now!", 1500);
+      startTimer();
+    }
+    
+    document.getElementById('startGame').addEventListener('click', handleLogin);
+    
+    /************* Countdown Timer *************/
+    function startTimer() {
+      const timerDisplay = document.getElementById('timerDisplay');
+      timerInterval = setInterval(function() {
+        if(remainingTime <= 0) {
+          clearInterval(timerInterval);
+          showCustomPopup("Time is up! Auto submitting your answers.", 1500);
+          lockAllQuestions();
+          finalSubmit();
+        } else {
+          remainingTime--;
+          const minutes = Math.floor(remainingTime / 60);
+          const seconds = remainingTime % 60;
+          timerDisplay.textContent = (minutes < 10 ? '0' + minutes : minutes) + ':' + (seconds < 10 ? '0' + seconds : seconds);
+          if(remainingTime < 300) {
+            timerDisplay.classList.add('blink-red', 'pulse');
+          } else {
+            timerDisplay.classList.remove('blink-red', 'pulse');
+          }
+          if(remainingTime < 300 && !fiveMinuteAlertShown) {
+            showCustomPopup("Hurry up! Only 5 minutes remaining!", 1500);
+            fiveMinuteAlertShown = true;
+          }
+        }
+      }, 1000);
+    }
+    /************* End Countdown Timer *************/
+    
+    /************* Fade In Timer & Theme Toggle After 5 Seconds *************/
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('timerDisplay').style.opacity = 1;
+        document.getElementById('themeToggle').style.opacity = 1;
+      }, 5000);
+    });
+    /************* End Fade In *************/
+    
+    /************* Tab Switch Detection *************/
+    document.addEventListener("visibilitychange", function() {
+      if(gameStarted) {
+        if(document.hidden) {
+          tabSwitchCount++;
+        } else {
+          showCustomPopup("Warning: Tab switch detected (" + tabSwitchCount + "/2)", 2000, "tab-alert");
+          if(tabSwitchCount >= 2) {
+            document.getElementById('finalSubmit').disabled = true;
+            showCustomPopup("Too many tab switches. Auto submitting your answers.", 2000, "tab-alert");
+            clearInterval(timerInterval);
+            lockAllQuestions();
+            finalSubmit();
+          }
+        }
+      }
+    });
+    /************* End Tab Switch Detection *************/
+    
+    /************* Locking Functions *************/
+    function lockQuestion(card) {
+      const textArea = card.querySelector('.code-input');
+      textArea.setAttribute('readonly', true);
+      const cardBody = textArea.parentElement;
+      if(!cardBody.querySelector('.lock-overlay')) {
+        const overlay = document.createElement('div');
+        overlay.className = 'lock-overlay';
+        overlay.textContent = 'Locked';
+        cardBody.appendChild(overlay);
+      }
+    }
+    function lockAllQuestions() {
+      document.querySelectorAll('.card[data-question]').forEach(function(card) {
+        const textArea = card.querySelector('.code-input');
+        if(!textArea.hasAttribute('readonly')) {
+          lockQuestion(card);
+          const origKey = card.getAttribute('data-original');
+          completed[origKey] = false;
+        }
+      });
+    }
+    /************* End Locking Functions *************/
+    
+    /************* Done Button Event *************/
+    document.querySelectorAll('.done-btn').forEach(function(btn) {
+      btn.addEventListener('click', async function() {
+        const card = this.closest('.card');
+        const origKey = card.getAttribute('data-original');
+        const textArea = card.querySelector('.code-input');
+        textArea.disabled = true;
+        const headerText = card.querySelector('.card-header').innerText;
+        const confirmMsg = `Mark ${headerText} as done? Once done, you cannot change your answer.`;
+        const confirmRes = await customConfirm(confirmMsg);
+        if(!confirmRes) { 
+          textArea.disabled = false; 
+          return; 
+        }
+        lockQuestion(card);
+        // Disable the Reset button after marking the question as done
+        const resetBtn = card.querySelector('.reset-btn');
+        resetBtn.disabled = true;
+        // Disable the Done button as well
+        this.disabled = true;
+        const feedback = card.querySelector('.feedback');
+        const userCode = textArea.value.trim();
+        if(solutions[origKey] && normalizeCode(userCode) === normalizeCode(solutions[origKey])) {
+          feedback.innerHTML = '<span class="text-success mb-3">Correct!</span>';
+          completed[origKey] = true;
+        } else {
+          feedback.innerHTML = '<span class="text-danger mb-2">Incorrect. Try again next time!</span>';
+          completed[origKey] = false;
+        }
+      });
+    });
+    /************* End Done Button Event *************/
+    
+    /************* Reset Button Event *************/
+    document.querySelectorAll('.reset-btn').forEach(function(btn) {
+      btn.addEventListener('click', async function() {
+        const card = this.closest('.card');
+        const origKey = card.getAttribute('data-original');
+        const textArea = card.querySelector('.code-input');
+        textArea.disabled = true;
+        const headerText = card.querySelector('.card-header').innerText;
+        const confirmMsg = `Reset ${headerText} to its initial state?`;
+        const confirmRes = await customConfirm(confirmMsg);
+        if(!confirmRes) { 
+          textArea.disabled = false; 
+          return; 
+        }
+        showCustomPopup("Code reset.", 1500);
+        if(!textArea.hasAttribute('readonly')) {
+          textArea.value = originals[origKey];
+          const feedback = card.querySelector('.feedback');
+          feedback.innerHTML = '';
+          textArea.classList.add('reset-fade');
+          setTimeout(() => {
+            textArea.classList.remove('reset-fade');
+          }, 800);
+        }
+        textArea.disabled = false;
+      });
+    });
+    /************* End Reset Button Event *************/
+    
+    /************* Final Submit Event *************/
+    document.getElementById('finalSubmit').addEventListener('click', async function() {
+      const finalConfirm = await customConfirm("Are you sure you want to submit the test round?");
+      if(!finalConfirm) return;
+      clearInterval(timerInterval);
+      lockAllQuestions();
+      // Disable all remaining Done and Reset buttons
+      document.querySelectorAll('.done-btn').forEach(btn => btn.disabled = true);
+      document.querySelectorAll('.reset-btn').forEach(btn => btn.disabled = true);
+      this.setAttribute('disabled', true);
+      finalSubmit();
+      gameStarted = false;
+      // Hide any previous score section (if present)
+      document.getElementById('scoreSection').style.display = 'none';
+    });
+    
+    function finalSubmit() {
+      let score = 0;
+      Object.keys(solutions).forEach(function(q) {
+        if(completed[q]) score++;
+      });
+      const timeTakenSeconds = totalTime - remainingTime;
+      const minutes = Math.floor(timeTakenSeconds / 60);
+      const seconds = remainingTime % 60;
+      const formattedTime = minutes + "m " + seconds + "s";
+      
+      const submission = {
+        name: userDetails.name,
+        collegeName: userDetails.collegeName,
+        collegeYear: userDetails.collegeYear,
+        mobileNumber: userDetails.mobileNumber,
+        score: score,
+        timeTaken: formattedTime
+      };
+      
+      fetch('https://script.google.com/macros/s/AKfycbyWFaS09J_hKRrqmYiPK7y6039Rp6GzO622tqJQoEc-SxjMgUh0DZRbQFSiGAEFfBpN/exec', {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams(submission)
+      })
+      .then(() => {
+        console.log('Submission stored successfully');
+      })
+      .catch(error => {
+        console.error('Error storing submission:', error);
+      });
+      
+      let storedSubmissions = JSON.parse(localStorage.getItem("submissionsData") || "[]");
+      storedSubmissions.push(submission);
+      localStorage.setItem("submissionsData", JSON.stringify(storedSubmissions));
+      
+      // Show the final submission message as an H2 in green bold text below the submit button.
+      document.getElementById('finalSubmissionMessage').innerHTML = 
+        '<h4 style="color: green; font-weight: bold; text-align: center;">Your result is submitted and result will be announced shortly.</h4>';
+      
+      showCustomPopup('<span class="cheer-blast">Your answers have been submitted. Congratulations!</span>', 7000);
+    }
+    /************* End Final Submit Event *************/
+    
+    /************* Code Normalization Function *************/
+    function normalizeCode(code) {
+      // Split code into lines, remove comments and trim each line
+      const lines = code.split('\n').map(line => {
+        let trimmed = line.trim();
+        if(trimmed.startsWith('//')) return "";
+        const commentIndex = trimmed.indexOf('//');
+        if(commentIndex !== -1) {
+          trimmed = trimmed.substring(0, commentIndex);
+        }
+        return trimmed;
+      });
+      // Join all lines and remove all whitespace so extra spaces/tabs/newlines are ignored
+      return lines.join('').replace(/\s+/g, '').toLowerCase();
+    }
+    /************* End Code Normalization Function *************/
+    
+    /************* Original Buggy Codes & Correct Solutions *************/
+    const originals = {
+      q1: `//  Print the java statement
+
+public class A { 
+	public static void main(String args) // error []
+	{ 
+		System.out.println('j' + 'a' + 'v' + 'a');  
+	} 
+}`,
+      q2: `//  Print the Pattern : 
+              #include <stdio.h>
+                int main() {
+                
+                 int print=1,i,j,n=4;
+                 for(i=1;i<=n;i++)
+                  {
+                    for(j=1;j<=i;j++)
+                    {
+                      printf("%",print);
+                      printf("\\n");
+                    }
+                 }
+                   
+                }`,
+      q3: `//  How to find n copies of the first 2 characters of a given string.
+
+def sub_string(str):	
+    flen=2
+    if flen<len(str):		
+        flen=len(str)
+    substr=str[:flen]
+    
+    result=" "			
+    for i in range(n):
+        result=result+substr
+    return result
+    
+print(sub_string("abcd",2))
+print(sub_string("adda",2))`,
+
+      q4: `//  print the pattern
+
+public class CharacterPattern
+{ 
+	public static void printCharacterPattern(int lines )
+	{ 
+		int i, j; 
+		int digit = 1; 
+		int temp; 
+		for (i = 0; i < lines; i++) 
+		{ 
+		temp = digit; 
+		for (j=0; j<=i; j++) 
+			System.out. print(digit++) 
+		System.out. print(); 		 
+		}
+	}
+	public static void main(String[] args)
+	{
+		int lines=5;
+		printCharacterPattern(int lines); 
+	}
+}
+`,
+      q5: `//   Write the program in Prime Number 2 to 25 for this method.
+
+#include <stdio.h>
+
+  int main() {
+      int i,j,n=25;
+      for(i=2; i<=n;i++)
+          {
+              for(j=2;j<=i;j++) 	
+              {
+                  if((i%j))		
+                      break;
+              }
+              if(j>(i/j)){
+                  printf("%d",i);
+                  printf("\\t");
+              }
+                  
+          }
+  
+      return 1;
+  }`,
+      q6: `// write the program Binary Search.
+
+def binary_search(int[] arr, int target):		
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid - 1					
+        else:
+            right = mid + 1					
+    return -1
+
+print("Index of Target : ",binary_search([1, 2, 3, 4, 5, 6, 7], 5)))  
+`,
+      q7: `//  Factorial using recursion
+
+class GFG {
+
+    int fact(int n)
+    {
+        int result;
+
+        if (n == 1)
+            return 0;							
+        result = fact(n - ) * n;					
+
+        return result;	
+    }
+}
+
+class Recursion {
+    public static void main(String[] args)
+    {
+        GFG f = new GFG();
+
+        System.out.println("Factorial of 3 is "
+                           + fact(3));					
+        System.out.println("Factorial of 4 is "
+                           + f.fact(4));
+        System.out.println("Factorial of 5 is "
+                           + fact(5));					
+    }
+}
+`,
+      q8: `//  Write the program to print the second Largest Element without using Sorting method.
+
+#include <stdio.h>
+
+  int secondLargest(int arr[], int n) {
+      int first = arr[0], second = -1;
+      for (int i = 1; i < n; i++) {		
+          if (arr[i] < first) {							
+              second = first;
+              first = arr[i];
+          } else if (arr[i] > second && arr[i] < first) {
+                second=arr[i];
+          }
+      }
+      return second;
+  }
+  
+  int main() {
+      int arr[] = {12, 35, 1, 10, 34, 1};
+      int n = sizeof(arr) / sizeof(arr[0]);
+      printf("Second Largest: %d\\n", secondLargest(arr,int n));
+      return 0;
+  }`,
+      q9: `//  write the program sum of the digits of a given number.
+
+def sumdigits(n):
+    if n == 0:
+        return 1;						
+    else:
+        return n / 10 + sumDigits((n % 10));	
+
+
+print("Sum of Digit : ",sumDigits(345))
+
+print("Sum of Digit : ",sumDigits(45))
+`,
+      q10: `// 10. This program creates an Animal class with a name and a default sound, 
+then a Dog class that barks instead. 
+In main, we bring Buddy the dog to life, and he proudly barks.
+
+class Animal {
+    String name;
+
+    Animal(String name) {
+        this.name = name;
+    }
+
+    void makeSound() {
+        System.out.println("Animal makes a sound");
+    }
+}
+
+class Dog extends A {
+    String name = "Unknown";  
+    Dog(String name) {
+        super();                                                                                                                   
+    }
+
+    void makeSond() {                                                                                                       
+        System.out.println(name.toUpperCase() + " barks");                   
+    }
+}
+
+public class OOPDemo {
+    public static void main(String[] args) {
+        Dog myDog = new Dog("Buddy");
+        myDog.makeSound();                                                                                                    
+    }
+}
+`
+    };
+    const solutions = {
+      q1: `//  Print the java statement
+
+public class A { 
+	public static void main(String[] args) 
+	{ 
+		 System.out.println("j" + "a" + "v" + "a"); 
+	} 
+}`,
+      q2: `//  Print the Pattern : 
+              #include <stdio.h>
+                int main() {
+                
+                 int print=1,i,j,n=4;
+                 for(i=1;i<=n;i++)
+                  {
+                    for(j=1;j<=i;j++)
+                    {
+                      printf("%d",print);
+                      
+                    }
+                      printf("\\n");
+                 }
+                 return 0;
+                   
+                }`,
+      q3: `//  How to find n copies of the first 2 characters of a given string.
+
+def sub_string(str,n):	
+    flen=2
+    if flen>len(str):		
+        flen=len(str)
+    substr=str[:flen]
+    
+    result=""			
+    for i in range(n):
+        result=result+substr
+    return result
+    
+print(sub_string("abcd",2))
+print(sub_string("adda",2))`,
+      q4: `//  print the pattern
+
+public class CharacterPattern
+{ 
+	public static void printCharacterPattern(int lines )
+	{ 
+		int i, j; 
+		int digit = 1; 
+		int temp; 
+		for (i = 0; i < lines; i++) 
+		{ 
+		temp = digit; 
+		for (j=0; j<=i; j++) 
+			System.out. print(temp++);  
+		System.out.println(); 
+		}
+	}
+	public static void main(String[] args)
+	{
+		int lines=5;
+		printCharacterPattern(lines);
+	}
+}
+`,
+      q5: `//   Write the program in Prime Number 2 to 25 for this method.
+
+#include <stdio.h>
+
+  int main() {
+      int i,j,n=25;
+      for(i=2; i<=n;i++)
+          {
+              for(j=2;j<=(i/j);j++) 	
+              {
+                  if(!(i%j))		
+                      break;
+              }
+              if(j>(i/j)){
+                  printf("%d",i);
+                  printf("\\t");
+              }
+                  
+          }
+  
+      return 0;
+  }
+`,
+      q6: `// write the program Binary Search.
+
+def binary_search(arr,target):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+print("Index of Target : ",binary_search([1, 2, 3, 4, 5, 6, 7], 5))
+`,
+      q7: `//  Factorial using recursion
+
+class GFG {
+
+    int fact(int n)
+    {
+        int result;
+
+        if (n == 1)
+            return 1;							
+        result = fact(n - 1) * n;					
+
+        return result;	
+    }
+}
+
+class Recursion {
+    public static void main(String[] args)
+    {
+        GFG f = new GFG();
+
+        System.out.println("Factorial of 3 is "
+                           + f.fact(3));					
+        System.out.println("Factorial of 4 is "
+                           + f.fact(4));
+        System.out.println("Factorial of 5 is "
+                           + f.fact(5));					
+    }
+}
+`,
+      q8: `//  Write the program to print the second Largest Element without using Sorting method.
+
+#include <stdio.h>
+
+  int secondLargest(int arr[], int n) {
+      int first = arr[0], second = -1;
+      for (int i = 1; i < n; i++) {		
+          if (arr[i] > first) {							
+              second = first;
+              first = arr[i];
+          } else if (arr[i] > second && arr[i] < first) {
+                arr[i]=second;
+          }
+      }
+      return second;
+  }
+  
+  int main() {
+      int arr[] = {12, 35, 1, 10, 34, 1};
+      int n = sizeof(arr) / sizeof(arr[0]);
+      printf("Second Largest: %d\\n", secondLargest(arr, n));
+      return 0;
+  }`,
+      q9: `//  write the program sum of the digits of a given number.
+
+def sumDigits(n):
+    if n == 0:
+        return 1
+    else:
+        return n % 10 + sumDigits(int(n / 10))
+
+
+print("Sum of Digit : ",sumDigits(345))
+
+print("Sum of Digit : ",sumDigits(45))
+`,
+      q10: `//  This program creates an Animal class with a name and a default sound, 
+then a Dog class that barks instead. 
+In main, we bring Buddy the dog to life, and he proudly barks.
+
+class Animal {
+    String name;
+
+    Animal(String name) {
+        this.name = name;
+    }
+
+    void makeSound() {
+        System.out.println("Animal makes a sound");
+    }
+}
+
+class Dog extends Animal {
+	String name = "Unknown";  
+    Dog(String name) {
+        super(name);                                                                                                               
+    }
+
+    void makeSound() {                                                                                                      
+        System.out.println(name.toUpperCase() + " barks");                                            
+    }
+}
+
+public class OOPDemo {
+    public static void main(String[] args) {
+        Dog myDog = new Dog("Buddy");
+        myDog.makeSound();                                                                                                 
+    }
+}
+`
+    };
+    /************* End Original Buggy Codes & Correct Solutions *************/
+  </script>
+</body>
+</html>

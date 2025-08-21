@@ -1,0 +1,503 @@
+/* ----------------------- Global Styles ----------------------- */
+body {
+  background-color: #000;
+  color: #fff;
+}
+.container {
+  max-width: 960px;
+}
+/* In dark mode, add a bold black border to question cards */
+body:not(.light-mode) .card {
+  border: 2px solid #000;
+}
+.card {
+  background-color: #1a1a1a;
+  margin-bottom: 20px;
+  overflow: hidden;
+  position: relative;
+}
+.card-header {
+  background: linear-gradient(45deg, #6a1b9a, #8e24aa);
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.card-body {
+  position: relative;
+}
+.code-input {
+  font-family: monospace;
+  background-color: #000;
+  color: #fff;
+  border: 1px solid #444;
+  padding: 10px;
+  width: 100%;
+  height: 150px;
+  resize: vertical;
+  border-radius: 4px;
+}
+.code-input:focus {
+  outline: none;
+  box-shadow: 0 0 8px rgba(142,36,170,0.7);
+}
+/* Increase code input height in mobile view */
+@media (max-width: 480px) {
+  .code-input {
+    height: 250px;
+  }
+}
+/* Ensure code areas remain black in light mode */
+body.light-mode .code-input {
+  background-color: #000 !important;
+  color: #fff !important;
+  border: 1px solid #444 !important;
+}
+.feedback {
+  font-weight: bold;
+  margin-top: 8px;
+}
+.score-section {
+  display: none;
+}
+/* User Details Modal: Remove helper text; focus handled via JS */
+.modal .form-control {
+  font-weight: bold;
+}
+/* Terms & Conditions Section */
+.terms-conditions {
+  margin-bottom: 15px;
+  text-align: left;
+  font-size: 0.9em;
+}
+.terms-conditions h6 {
+  margin-bottom: 5px;
+  text-decoration: underline;
+}
+.terms-conditions ul {
+  padding-left: 20px;
+  margin: 0;
+}
+/* Popup Animation: Scale-in effect */
+@keyframes popupIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+/* Slide In Down Animation for Tab Alerts */
+@keyframes slideInDown {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -70%);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+/* Custom Popup Styles – Centered and Responsive */
+.popup-alert {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #8e24aa;
+  color: #fff;
+  padding: 15px 25px;
+  border-radius: 8px;
+  z-index: 11000;
+  text-align: center;
+  max-width: 90%;
+  transition: opacity 0.5s ease;
+  animation: popupIn 0.5s ease-out;
+}
+/* Extra class for tab alerts: red background with slide-in */
+.popup-alert.tab-alert {
+  background-color: #d32f2f;
+  animation: slideInDown 0.5s ease-out;
+}
+@media (max-width: 768px) {
+  .popup-alert {
+    max-width: 90%;
+    padding: 10px 15px;
+    font-size: 0.9em;
+  }
+}
+@media (max-width: 480px) {
+  .popup-alert {
+    max-width: 95%;
+    padding: 8px 12px;
+    font-size: 0.8em;
+  }
+}
+/* New Reset Button Animation: Reset-Fade (slide & fade effect) */
+@keyframes resetFade {
+  0% { opacity: 1; transform: translateX(0); }
+  50% { opacity: 0; transform: translateX(20px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.reset-fade {
+  animation: resetFade 0.8s ease-in-out;
+}
+/* Pulse Animation for Timer */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.pulse {
+  animation: pulse 1s infinite;
+}
+/* Lock overlay for locked questions */
+.lock-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  z-index: 10;
+}
+/* Fixed Top Elements */
+#themeToggle, #timerDisplay {
+  position: fixed;
+  z-index: 10000;
+  padding: 10px;
+}
+#themeToggle {
+  top: 10px;
+  right: 10px;
+}
+#timerDisplay {
+  top: 10px;
+  left: 10px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 5px;
+  font-size: 2.5em;
+  font-weight: bold;
+  text-shadow: 2px 2px 5px rgba(255,255,255,0.6);
+}
+/* Modal adjustments */
+.modal-content {
+  background-color: #000;
+  color: #fff;
+  border: 1px solid #444;
+}
+.modal-header {
+  background: linear-gradient(45deg, #6a1b9a, #8e24aa);
+}
+.modal-body {
+  max-height: 400px;
+  overflow-y: auto;
+}
+/* Extra field for Year select */
+.modal .form-control select {
+  font-weight: bold;
+}
+/* Violet-themed Done and Reset buttons */
+.btn-done {
+  background-color: #8e24aa;
+  border: none;
+  color: #fff;
+}
+.btn-done:hover {
+  background-color: #7b1fa2;
+}
+.btn-reset {
+  background-color: #6a1b9a;
+  border: none;
+  color: #fff;
+}
+.btn-reset:hover {
+  background-color: #5e35b1;
+}
+/* Light Mode Overrides */
+body.light-mode {
+  background-color: lavenderblush;
+  color: #343a40;
+}
+body.light-mode .card {                                             /* border for the questiosn*/
+  background-color: #edd8f3;
+  color: #343a40;
+  border: 2px solid #000000;
+}
+body.light-mode .card-header {
+  background: linear-gradient(45deg, #6a1b9a, #8e24aa);
+  color: #fff;
+}
+/* Timer Blinking Animations */
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+.blink {
+  animation: blink 1s infinite;
+}
+/* Updated blink-red: now blinks every second */
+.blink-red {
+  color: red !important;
+  animation: blink 1s infinite;
+}
+/* New Cheer Blast Animation for Final Submit */
+@keyframes cheerBlast {
+  0% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+  50% { transform: scale(1.5) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+}
+.cheer-blast {
+  animation: cheerBlast 1s ease-in-out;
+}
+/* Cheers animation for Final Submit (optional) */
+@keyframes cheers {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.cheers {
+  animation: cheers 1s ease-in-out;
+}
+/* ----------------------- End Global Styles ----------------------- */
+
+/* ---------- BACKDROP BLUR FOR MODAL ---------- */
+.modal-backdrop {
+  filter: blur(12px);
+  -webkit-filter: blur(12px);
+  background-color: rgba(0, 0, 0, 0.9);
+}
+/* ---------- END BACKDROP BLUR ---------- */
+
+
+
+
+
+/*-----------------------------------*\
+  #PRELOADER
+\*-----------------------------------*/
+
+/* Full screen preloader styles */
+#preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  /* Change if you want a different background */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 1s ease;
+}
+
+#preloader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Loader styles from Uiverse.io by mobinkakei */
+.loader {
+  --path: #8e24aa;
+  --dot: #C0c0c0;
+  --duration:2s;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  display: inline-block;
+  margin: 0 16px;
+}
+
+.loader:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  position: absolute;
+  display: block;
+  background: var(--dot);
+  top: 37px;
+  left: 19px;
+  transform: translate(-18px, -18px);
+  animation: dotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+}
+
+.loader svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.loader svg rect,
+.loader svg polygon,
+.loader svg circle {
+  fill: none;
+  stroke: var(--path);
+  stroke-width: 10px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.loader svg polygon {
+  stroke-dasharray: 145 76 145 76;
+  stroke-dashoffset: 0;
+  animation: pathTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+}
+
+.loader svg rect {
+  stroke-dasharray: 192 64 192 64;
+  stroke-dashoffset: 0;
+  animation: pathRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+}
+
+.loader svg circle {
+  stroke-dasharray: 150 50 150 50;
+  stroke-dashoffset: 75;
+  animation: pathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+}
+
+.loader.triangle {
+  width: 48px;
+}
+
+.loader.triangle:before {
+  left: 21px;
+  transform: translate(-10px, -18px);
+  animation: dotTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+}
+
+@keyframes pathTriangle {
+  33% {
+    stroke-dashoffset: 74;
+  }
+
+  66% {
+    stroke-dashoffset: 147;
+  }
+
+  100% {
+    stroke-dashoffset: 221;
+  }
+}
+
+@keyframes dotTriangle {
+  33% {
+    transform: translate(0, 0);
+  }
+
+  66% {
+    transform: translate(10px, -18px);
+  }
+
+  100% {
+    transform: translate(-10px, -18px);
+  }
+}
+
+@keyframes pathRect {
+  25% {
+    stroke-dashoffset: 64;
+  }
+
+  50% {
+    stroke-dashoffset: 128;
+  }
+
+  75% {
+    stroke-dashoffset: 192;
+  }
+
+  100% {
+    stroke-dashoffset: 256;
+  }
+}
+
+@keyframes dotRect {
+  25% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(18px, -18px);
+  }
+
+  75% {
+    transform: translate(0, -36px);
+  }
+
+  100% {
+    transform: translate(-18px, -18px);
+  }
+}
+
+@keyframes pathCircle {
+  25% {
+    stroke-dashoffset: 125;
+  }
+
+  50% {
+    stroke-dashoffset: 175;
+  }
+
+  75% {
+    stroke-dashoffset: 225;
+  }
+
+  100% {
+    stroke-dashoffset: 275;
+  }
+}
+
+/* Initially hide the content */
+#content {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+
+
+ /* Centering the heading and adding a blinking caret effect */
+ .typing {
+  font-family: monospace;
+  overflow: hidden;
+  border-right: 0.15em solid orange;
+  white-space: nowrap;
+  letter-spacing: 0.15em;
+  animation: blink-caret 0.75s step-end infinite;
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: orange; }
+}
+
+/* Optional: Styling for text center and margin bottom */
+.text-center {
+  text-align: center;
+}
+.mb-4 {
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 600px) {
+  .typing,
+  .cursor {
+    font-size: 1.5rem;
+  }
+}
+
+
+
+.blur {
+  filter: blur(5px);
+  pointer-events: none;
+  user-select: none;
+}
